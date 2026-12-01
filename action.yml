@@ -5,7 +5,6 @@ inputs:
   version:
     description: 'Version of Tombi to install (e.g., "1.0.0", "1.9", "1", "latest"). Major/minor pins resolve to the highest matching published stable release. When no version source is provided, installs the Tombi version that matches this setup-tombi release. Mutually exclusive with lockfile and version-file.'
     required: false
-    default: latest
   github-token:
     description: "GitHub token for resolving major/minor version pins without the unauthenticated API rate limit."
     required: false
@@ -49,16 +48,11 @@ runs:
   # https://docs.github.com/en/actions/sharing-automations/creating-actions/creating-a-composite-action
   using: composite
   steps:
-    - shell: bash -eou pipefail {0}
-      id: tool-version
-      continue-on-error: true
-      run: column --json --table-columns='tool,version' -t <(cat .tool-versions | grep tombi | tr -s ' ' | tee /dev/stderr)| jq -r '"v=\(.table[0].version)"' | tee "${GITHUB_OUTPUT}"
     - id: tombi
       shell: bash
-      env: { v: "${{ case(steps.tool-version.outcome == 'success', steps.tool-version.outputs.v, inputs.version) }}" }
+      env: { v: "${{ inputs.version }}", VERSION_FILE: "${{ inputs.version-file }}" }
       run: |
-        npm i -g "tombi@${v:-latest}"
-        test "${v}" = latest && echo "version=$(npm info tombi version latest)" >> "${GITHUB_OUTPUT}"
+        if [[ -z "$v" && -r "$VERSION_FILE" ]]; then v=$(awk '$1 == "tombi" && NF > 1 { sub(/\r$/, "", $2); print $2; exit }' < "$VERSION_FILE"); fi; (cd "$RUNNER_TEMP" && npm i -g "tombi@${v:-latest}"); installed=$(tombi --version); read -r _ installed _ <<< "$installed"; printf 'version=%s\n' "$installed" >> "$GITHUB_OUTPUT"
 
 #   using: "node24"
 #   main: "dist/index.mjs"
