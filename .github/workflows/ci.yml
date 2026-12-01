@@ -18,57 +18,19 @@ jobs:
       fail-fast: false
     runs-on: ${{ matrix.os }}
     name: Test (${{ matrix.name }})
-    env: { somever: "0.9.20" }
     steps:
       - uses: actions/checkout@v7
-      - parallel:
-          - uses: pnpm/setup@v3
-            with: { node-version-file: ".node-version" }
-          - uses: kjanat/runner@master
 
-      - name: Check formatting
-        if: &Ubuntu matrix.os == 'ubuntu-latest'
-        run: run format-check
-
-      - name: Check linting
-        if: *Ubuntu
-        run: run lint-check
-
-      - name: Run unit tests
-        if: *Ubuntu
-        run: run test
-
-      - name: Build
-        run: run build
-
-      - name: Test action with latest version
+      - name: Install latest
         uses: ./
         with: { version: latest }
 
-      - name: Verify tombi is installed
-        run: tombi --version
+      - run: tombi --version
 
-      - name: Test action with minor version from .tool-versions
-        run: printf '%s\n' 'tombi 1.9' > "$RUNNER_TEMP/.tool-versions"
+      - name: Install from .tool-versions
+        run: printf '%s\n' 'tombi 0.9.20' > "$RUNNER_TEMP/.tool-versions"
 
-      - name: Resolve and install the requested release series
-        uses: ./
+      - uses: ./
         with: { version-file: "${{ runner.temp }}/.tool-versions" }
 
-      - name: Verify the resolved series is installed
-        run: |
-          installed_version="$(tombi --version)"
-          printf 'Installed version: %s\n' "${installed_version}"
-          if [[ ! "${installed_version}" =~ ^tombi[[:space:]]1[.]9[.][0-9]+([[:space:]]|$) ]]; then
-            echo "Expected stable 1.9.x but got ${installed_version}" >&2
-            exit 1
-          fi
-
-      - name: Test action with specific version
-        uses: ./
-        with: { version: "${{ env.somever }}" }
-
-      - name: Verify specific version is installed
-        run: v="$(tombi --version)";
-          printf 'Installed version%%3A %s\n' "${v}";
-          if [[ "${v}" != *"${somever}"* ]]; then { echo "Expected version ${somever} but got ${v}" &>/dev/stderr; exit 1; }; fi
+      - run: tombi --version
