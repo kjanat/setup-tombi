@@ -1,7 +1,7 @@
 // Folder-specific settings
 // vim: set ft=jsonc:
 {
-	"formatter": [{ "external": { "command": "dprint", "arguments": ["fmt", "--stdin", "{buffer_path}"] } }],
+	"formatter": [{ "external": { "command": "bunx", "arguments": ["@kjanat/fmt", "--stdin", "{buffer_path}"] } }],
 	"prettier": { "allowed": false },
 	"languages": {
 		"Markdown": {
