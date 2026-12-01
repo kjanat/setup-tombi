@@ -40,7 +40,7 @@ outputs:
     description: "A boolean value to indicate whether a Tombi cache entry was restored"
     value: ${{ false }}
   version:
-    description: 'Tombi version'
+    description: "Tombi version"
     value: ${{ steps.tombi.outputs.version }}
 
 runs:
@@ -58,7 +58,7 @@ runs:
         fi
 
         (cd "${RUNNER_TEMP}" && npm i --min-release-age 0 -g "tombi@${v:-latest}");
-        installed=$(tombi --version | tee /dev/stderr);
+        installed=$(tombi --version); printf '%s\n' "${installed}" >&2;
         read -r _ installed _ <<< "${installed}";
         printf 'version=%s\n' "${installed}" >> "${GITHUB_OUTPUT}"
 
