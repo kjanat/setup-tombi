@@ -16,9 +16,7 @@
 		"module.sortImportDeclarations": "maintain",
 		"module.sortExportDeclarations": "maintain",
 		"exportDeclaration.sortNamedExports": "maintain",
-		"exportDeclaration.sortTypeOnlyExports": "none",
 		"importDeclaration.sortNamedImports": "maintain",
-		"importDeclaration.sortTypeOnlyImports": "none"
 	},
 	"excludes": [
 		"**/dist",
